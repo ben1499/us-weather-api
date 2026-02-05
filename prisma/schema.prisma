@@ -1,0 +1,49 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model City {
+  id        Int        @id @default(autoincrement())
+  name      String
+  country   String
+  lat       Float
+  lon       Float
+  weather   Weather?
+  forecasts Forecast[]
+
+  @@unique([lat, lon])
+}
+
+model Weather {
+  id        Int      @id @default(autoincrement())
+  tempC     Float
+  condition String
+  icon      String?
+  updatedAt DateTime
+  city      City     @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  cityId    Int      @unique
+}
+
+model Forecast {
+  date      DateTime
+  minTempC  Float
+  maxTempC  Float
+  avgTempC  Float
+  condition String
+  icon      String?
+  city      City     @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  cityId    Int
+
+  @@id([cityId, date])
+}
